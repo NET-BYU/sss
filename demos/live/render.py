@@ -31,6 +31,10 @@ FULL_FRACTION = 0.82
 
 ZOOMS = [1.0, 1.5, 2.0, 3.0]
 
+# Letterbox bars: rows/columns no brighter than this count as black bars
+BAR_LEVEL = 24
+BAR_CHECK_FRAMES = 30
+
 MODES = ["SHAPES", "COLOR", "DETAIL", "INVERT"]
 
 
@@ -51,6 +55,8 @@ class Renderer:
         self.aspect = width * PIXEL_ASPECT / height  # Physical shape of the sign
         self.mode = 0
         self.zoom_index = int(np.argmin([abs(z - zoom) for z in ZOOMS]))
+        self.bars = None  # (top, bottom, left, right) of the picture inside bars
+        self.bar_countdown = 0
         self.clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
         self._reset_smoothing()
 
@@ -105,6 +111,7 @@ class Renderer:
         Returns:
             np.ndarray: (height, width, 3) BGR image
         """
+        frame = self._trim_bars(frame)
         h, w = frame.shape[:2]
         if w / h > self.aspect:
             crop_w, crop_h = h * self.aspect, h
@@ -118,6 +125,42 @@ class Renderer:
             (self.width, self.height),
             interpolation=cv2.INTER_AREA,
         )
+
+    def _trim_bars(self, frame):
+        """
+        Cut off black letterbox/pillarbox bars that are part of the video (a
+        widescreen film inside a 16:9 frame), so they don't waste rows of the
+        sign. Bars are re-detected every BAR_CHECK_FRAMES frames.
+
+        Args:
+            frame (np.ndarray): BGR frame
+
+        Returns:
+            np.ndarray: The frame without its bars
+        """
+        if self.bar_countdown <= 0 or self.bars is None:
+            self.bar_countdown = BAR_CHECK_FRAMES
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            h, w = gray.shape
+            # A bar row/column is black all the way across; even a very dark
+            # scene has some brighter pixels in it
+            rows = np.flatnonzero(gray.max(axis=1) > BAR_LEVEL)
+            cols = np.flatnonzero(gray.max(axis=0) > BAR_LEVEL)
+            if len(rows) == 0 or len(cols) == 0:
+                self.bars = (0, h, 0, w)  # All black: nothing to trim
+            else:
+                top, bottom = rows[0], rows[-1] + 1
+                left, right = cols[0], cols[-1] + 1
+                # Never trim more than a quarter from any side
+                self.bars = (
+                    min(top, h // 4),
+                    max(bottom, h - h // 4),
+                    min(left, w // 4),
+                    max(right, w - w // 4),
+                )
+        self.bar_countdown -= 1
+        top, bottom, left, right = self.bars
+        return frame[top:bottom, left:right]
 
     def render(self, frame):
         """

@@ -131,6 +131,10 @@ class LiveSource:
             spec (str): Camera number/path, file path, or URL
         """
         self.spec = spec.strip()
+        if "://" in self.spec:
+            # zsh escapes ? and = when a URL is pasted, and inside quotes the
+            # backslashes survive (watch\?v\=...); URLs never need them
+            self.spec = self.spec.replace("\\", "")
         self.kind = classify(self.spec)
         self.status = "CONNECTING"  # Shown on the sign while there's no picture
         self.frame_id = 0  # Increases each time a new frame is available

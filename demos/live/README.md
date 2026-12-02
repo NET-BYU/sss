@@ -66,7 +66,8 @@ Busy scenes usually look much better zoomed in.
   seconds. YouTube links are re-resolved on each retry since they expire.
 - Each pixel is half a seven-segment digit, about 5/3 as wide as it is tall,
   so the sign is a 5:3 picture: the middle of the video is cropped to that
-  shape (a 16:9 video loses only its edges).
+  shape (a 16:9 video loses only its edges). Black letterbox bars baked
+  into a video (widescreen films) are detected and trimmed first.
 - Scattered half-lit segments read as noise on the sign, so the shape modes
   only light the brightest parts, with thresholds that ease over time to avoid
   flicker.
