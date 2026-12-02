@@ -58,6 +58,8 @@ class Renderer:
         """Forget the previous frame so the next one isn't blended with it"""
         self.prev = None  # Smoothed picture from the last frame
         self.thresholds = None  # Smoothed (half, full) brightness thresholds
+        self.bright_score = 0.0  # Recent share of frames with a bright background
+        self.inverted = False  # Whether SHAPES is currently lighting the dark side
 
     @property
     def zoom(self):
@@ -175,6 +177,11 @@ class Renderer:
         Returns:
             np.ndarray: (height, width) uint8 array of segment values
         """
+        if MODES[self.mode] == "SHAPES" and self._background_is_bright(picture):
+            # Light whichever side is the subject: a dark figure on a bright
+            # background is drawn as lit segments on a dark sign
+            picture = 255 - picture
+
         half, full = np.percentile(picture, (DARK_FRACTION * 100, FULL_FRACTION * 100))
         # Don't light noise in a nearly flat picture (a dark scene, a fade):
         # thresholds must sit clearly above the darkest part of the frame
@@ -188,9 +195,34 @@ class Renderer:
         self.thresholds = (half, full)
 
         out = np.full(picture.shape, OFF, dtype=np.uint8)
-        out[picture > half] = HALF
-        out[picture > full] = FULL
+        # >= so a frame that is mostly one flat white still lights that white
+        out[picture >= half] = HALF
+        out[picture >= full] = FULL
         return out
+
+    def _background_is_bright(self, picture):
+        """
+        Decide whether the picture is mostly bright (so the subject is the dark
+        part), with hysteresis so it doesn't flip back and forth on mid-gray
+        scenes.
+
+        Args:
+            picture (np.ndarray): float32 image
+
+        Returns:
+            bool: True if the picture should be inverted
+        """
+        low, mid, high = np.percentile(picture, (5, 50, 95))
+        bright = 1.0 if high - low > 24 and mid > (low + high) / 2 else 0.0
+        self.bright_score = 0.7 * self.bright_score + 0.3 * bright
+        was_inverted = self.inverted
+        if self.bright_score > 0.6:
+            self.inverted = True
+        elif self.bright_score < 0.4:
+            self.inverted = False
+        if self.inverted != was_inverted:
+            self.thresholds = None  # Old thresholds were for the other polarity
+        return self.inverted
 
     def _color_contrast(self, small):
         """

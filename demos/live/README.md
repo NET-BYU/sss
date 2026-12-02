@@ -46,7 +46,7 @@ started; it is not part of the kiosk rotation.
 
 | Mode   | Shows                                                                 |
 | ------ | --------------------------------------------------------------------- |
-| SHAPES | Brightest ~40% of the picture as solid shapes (default)               |
+| SHAPES | The subject as solid shapes (default): the brightest ~40%, or the darkest when the background is bright |
 | COLOR  | Like SHAPES, but colorful areas count as bright, so a red shirt on a brown wall stands out |
 | DETAIL | All five shades with local contrast boost; busier but shows the most |
 | INVERT | SHAPES for the darkest parts, for bright scenes or dark subjects      |
