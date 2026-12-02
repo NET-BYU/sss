@@ -10,6 +10,8 @@ main modes light few segments: solid shapes for the brightest parts of the
 picture, on a dark background.
 """
 
+import time
+
 import cv2
 import numpy as np
 
@@ -46,6 +48,19 @@ SKETCH_STEPS = np.array([5, 7, 9, 11], dtype=np.float32) / 13
 # A pixel belongs to a person (PEOPLE on) if at least this much of it is person
 PERSON_LEVEL = 0.5
 
+# Polarity (whether the dark or the bright parts are lit) is chosen on the first
+# frame and then kept. It only flips by itself when the current choice lights
+# more than FLIP_LIT of the sign for FLIP_SECONDS straight: one bright shot or a
+# mid-gray scene never flips it. The select button flips it by hand.
+FLIP_LIT = 0.6
+FLIP_SECONDS = 3.0
+# ...and only if the other polarity would light at least this much less (a
+# mid-gray scene lights a lot either way, and flipping wouldn't help)
+FLIP_GAIN = 0.25
+# People-only: people must be this much darker (or lighter) than the room, in
+# median brightness, to count as darker (lighter)
+PERSON_MARGIN = 20
+
 # Clockwise rotations for sources mounted sideways or upside down
 ROTATIONS = {
     0: None,
@@ -67,6 +82,7 @@ class Renderer:
         mirror=False,
         people=None,
         people_only=False,
+        auto_flip=True,
     ):
         """
         Constructor
@@ -80,7 +96,10 @@ class Renderer:
                 camera that faces the people looking at the sign)
             people (PeopleMask | None): Person finder, if its model is installed
             people_only (bool): Start with everything but people left dark
+            auto_flip (bool): Let polarity swap by itself when one choice lights
+                most of the sign (see FLIP_LIT)
         """
+        self.auto_flip = auto_flip
         self.people = people
         self.people_only = people_only and people is not None
         self.rotate = ROTATIONS.get(rotate % 360)
@@ -93,20 +112,21 @@ class Renderer:
         self.bars = None  # (top, bottom, left, right) of the picture inside bars
         self.bar_countdown = 0
         self.clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
+        # Polarity state survives mode and zoom changes, so pressing a button
+        # never inverts the picture by surprise
+        self.light_dark = None  # Light the dark parts? None until the first frame
+        self.polarity_timer = _Sustained(FLIP_SECONDS)
+        self.person_darker = None  # People darker than the room? (people-only)
+        self.person_timer = _Sustained(FLIP_SECONDS)
+        self.people_active = False  # People-only applied to the current frame
         self._reset_smoothing()
 
     def _reset_smoothing(self):
         """Forget the previous frame so the next one isn't blended with it"""
         self.prev = None  # Smoothed picture from the last frame
         self.thresholds = None  # Smoothed (half, full) brightness thresholds
-        self.bright_score = 0.0  # Recent share of frames with a bright background
-        self.inverted = False  # Whether SHAPES is currently lighting the dark side
         self.stretch = None  # Smoothed (lightest, darkest) levels for SKETCH
         self.prev_mask = None  # Smoothed person mask from the last frame
-        self.darker_score = (
-            0.0  # Recent share of frames with people darker than the room
-        )
-        self.person_darker = False
 
     @property
     def zoom(self):
@@ -140,6 +160,23 @@ class Renderer:
         self.zoom_index = max(0, min(len(ZOOMS) - 1, self.zoom_index + step))
         self._reset_smoothing()
         return f"ZOOM {self.zoom:g}"
+
+    def flip_polarity(self):
+        """
+        Swap which parts of the picture are lit (dark or bright) by hand.
+
+        Returns:
+            str: Label for the change
+        """
+        if self.people_active:
+            # In people-only, polarity follows this choice
+            self.person_darker = not self.person_darker
+            self.person_timer.reset()
+        self.light_dark = not self.light_dark
+        self.polarity_timer.reset()
+        self.thresholds = None
+        self.stretch = None
+        return "FLIP"
 
     def toggle_people(self):
         """
@@ -267,6 +304,7 @@ class Renderer:
             picture = 255 - picture
 
         picture = self._smooth(picture)
+        self.people_active = subject is not None
         if subject is not None:
             if np.count_nonzero(subject) < 8:
                 # Nobody in view: leave the sign dark
@@ -323,13 +361,22 @@ class Renderer:
         """
         background = ~subject
         if background.any():
-            darker = np.median(picture[subject]) < np.median(picture[background])
-            # Hysteresis so a person about as bright as the room doesn't flip
-            self.darker_score = 0.7 * self.darker_score + 0.3 * darker
-            if self.darker_score > 0.6:
-                self.person_darker = True
-            elif self.darker_score < 0.4:
-                self.person_darker = False
+            gap = np.median(picture[background]) - np.median(picture[subject])
+            if self.person_darker is None:
+                self.person_darker = bool(gap > 0)
+            else:
+                # Swap only once people have been clearly the other way for
+                # seconds; about as bright as the room never swaps
+                other_way = -gap if self.person_darker else gap
+                if self.auto_flip and self.person_timer.check(
+                    other_way > PERSON_MARGIN
+                ):
+                    self.person_darker = not self.person_darker
+        elif self.person_darker is None:
+            self.person_darker = True
+        # Light the people: their dark parts if they're darker than the room
+        # (which is painted white), their bright parts otherwise
+        self.light_dark = self.person_darker
         picture = picture.copy()
         picture[background] = 255 if self.person_darker else 0
         return picture
@@ -347,7 +394,9 @@ class Renderer:
         Returns:
             np.ndarray: (height, width) uint8 array of segment values
         """
-        if not self._background_is_bright(picture):
+        if self.light_dark is None:
+            self.light_dark = self._mostly_bright(picture)
+        if not self.light_dark:
             # Mostly dark picture (night, a stage): drawing the dark parts
             # would light the whole background, so draw the bright parts
             picture = 255 - picture
@@ -359,8 +408,12 @@ class Renderer:
         self.stretch = (light, dark)
         # Don't stretch a near-flat picture into noise
         darkness = (light - picture) / max(light - dark, 48)
-        level = np.searchsorted(SKETCH_STEPS, np.clip(darkness, 0, 1))
-        return SHADES[level]
+        darkness = np.clip(darkness, 0, 1)
+        out = SHADES[np.searchsorted(SKETCH_STEPS, darkness)]
+        # With the other polarity, darkness would run the other way
+        lit_other = np.count_nonzero(1 - darkness >= SKETCH_STEPS[0]) / out.size
+        self._check_flip(out, lit_other)
+        return out
 
     def _smooth(self, picture):
         """
@@ -390,10 +443,14 @@ class Renderer:
         Returns:
             np.ndarray: (height, width) uint8 array of segment values
         """
-        if MODES[self.mode] == "SHAPES" and self._background_is_bright(picture):
-            # Light whichever side is the subject: a dark figure on a bright
-            # background is drawn as lit segments on a dark sign
-            picture = 255 - picture
+        auto = MODES[self.mode] == "SHAPES"  # COLOR and INVERT don't flip
+        if auto:
+            if self.light_dark is None:
+                self.light_dark = self._mostly_bright(picture)
+            if self.light_dark:
+                # A dark figure on a bright background is drawn as lit
+                # segments on a dark sign
+                picture = 255 - picture
 
         half, full = np.percentile(picture, (DARK_FRACTION * 100, FULL_FRACTION * 100))
         # Don't light noise in a nearly flat picture (a dark scene, a fade):
@@ -411,33 +468,49 @@ class Renderer:
         # >= so a frame that is mostly one flat white still lights that white
         out[picture >= half] = HALF
         out[picture >= full] = FULL
+        if auto:
+            # Same thresholds rule applied to the inverted picture
+            other = 255 - picture
+            other_half = max(
+                np.percentile(other, DARK_FRACTION * 100),
+                np.percentile(other, 5) + 24,
+            )
+            self._check_flip(out, np.count_nonzero(other >= other_half) / out.size)
         return out
 
-    def _background_is_bright(self, picture):
+    @staticmethod
+    def _mostly_bright(picture):
         """
-        Decide whether the picture is mostly bright (so the subject is the dark
-        part), with hysteresis so it doesn't flip back and forth on mid-gray
-        scenes.
+        Whether most of the picture is bright, so the subject is the dark part.
+        Used once, to pick the starting polarity.
 
         Args:
             picture (np.ndarray): float32 image
 
         Returns:
-            bool: True if the picture should be inverted
+            bool: True if the dark parts should be lit
         """
         low, mid, high = np.percentile(picture, (5, 50, 95))
-        bright = 1.0 if high - low > 24 and mid > (low + high) / 2 else 0.0
-        self.bright_score = 0.7 * self.bright_score + 0.3 * bright
-        was_inverted = self.inverted
-        if self.bright_score > 0.6:
-            self.inverted = True
-        elif self.bright_score < 0.4:
-            self.inverted = False
-        if self.inverted != was_inverted:
-            # Old levels were for the other polarity
-            self.thresholds = None
+        return bool(high - low > 24 and mid > (low + high) / 2)
+
+    def _check_flip(self, out, lit_other):
+        """
+        Flip polarity if the current choice has lit most of the sign for
+        FLIP_SECONDS straight and the other choice would clearly light less;
+        it takes effect from the next frame.
+
+        Args:
+            out (np.ndarray): Segment values just rendered
+            lit_other (float): Share of the sign the other polarity would light
+        """
+        if not self.auto_flip or self.people_active:
+            # People-only sets polarity from the people (see _hide_background)
+            return
+        lit = np.count_nonzero(out) / out.size
+        if self.polarity_timer.check(lit > FLIP_LIT and lit_other < lit - FLIP_GAIN):
+            self.light_dark = not self.light_dark
+            self.thresholds = None  # Old levels were for the other polarity
             self.stretch = None
-        return self.inverted
 
     def _color_contrast(self, small):
         """
@@ -457,3 +530,42 @@ class Renderer:
         distance = np.linalg.norm(color - typical, axis=2)
         mixed = 0.6 * lightness + 1.4 * distance
         return cv2.normalize(mixed, None, 0, 255, cv2.NORM_MINMAX)
+
+
+class _Sustained:
+    """Says yes only once a condition has held continuously for some time"""
+
+    def __init__(self, seconds):
+        """
+        Constructor
+
+        Args:
+            seconds (float): How long the condition must hold
+        """
+        self.seconds = seconds
+        self.since = None  # When the condition last became true
+
+    def reset(self):
+        """Forget any time already counted"""
+        self.since = None
+
+    def check(self, condition):
+        """
+        Update with this frame's condition.
+
+        Args:
+            condition (bool): Whether the condition holds now
+
+        Returns:
+            bool: True if it has held for the full time (the timer then restarts)
+        """
+        if not condition:
+            self.since = None
+            return False
+        now = time.monotonic()
+        if self.since is None:
+            self.since = now
+        if now - self.since >= self.seconds:
+            self.since = None
+            return True
+        return False

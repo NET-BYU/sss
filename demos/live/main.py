@@ -42,11 +42,13 @@ class Live:
     (90, 180, 270) rotates a sideways source clockwise, and SSS_LIVE_MIRROR=1/0
     flips it left-right (on by default for cameras).
 
-    SSS_LIVE_PEOPLE=1/0 shows only people, hiding the background (on by
+    SSS_LIVE_AUTOFLIP=0 stops the picture ever swapping which parts are lit on
+    its own. SSS_LIVE_PEOPLE=1/0 shows only people, hiding the background (on by
     default for cameras; needs the model from setup.sh).
 
     Controls: UP/DOWN change the picture mode, LEFT/RIGHT zoom out/in, the
-    secondary button toggles people-only, the primary button freezes the frame.
+    secondary button toggles people-only, SELECT swaps which parts are lit
+    (dark or bright), the primary button freezes the frame.
     """
 
     demo_time = None  # Only runs when started, never in the kiosk rotation
@@ -85,6 +87,7 @@ class Live:
             people=PeopleMask.load(),
             people_only=os.environ.get("SSS_LIVE_PEOPLE", "1" if is_camera else "0")
             == "1",
+            auto_flip=os.environ.get("SSS_LIVE_AUTOFLIP", "1") == "1",
         )
         self.paused = False
 
@@ -153,6 +156,8 @@ class Live:
                 labels.append(self.renderer.next_zoom(1))
             elif key == "LEFT_P":
                 labels.append(self.renderer.next_zoom(-1))
+            elif key == "SEL_P":
+                labels.append(self.renderer.flip_polarity())
             elif key == "SEC_P":
                 labels.append(self.renderer.toggle_people())
             elif key == "PRI_P":

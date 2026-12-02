@@ -49,6 +49,7 @@ started; it is not part of the kiosk rotation.
 | Up / Down    | Picture mode (see below)                          |
 | Left / Right | Zoom out / in: 1, 1.5, 2, 3                        |
 | Secondary    | People only (hide the background) on / off        |
+| Select       | Swap which parts are lit: the dark or the bright  |
 | Primary      | Freeze / unfreeze the picture                     |
 
 | Mode   | Shows                                                                 |
@@ -80,6 +81,12 @@ Busy scenes usually look much better zoomed in.
   the smaller part of the picture, with levels that ease over time to avoid
   flicker. SKETCH uses the same five-shade split as the pre-processed videos in
   `demos/video`.
+- SKETCH and SHAPES pick whether to light the dark or the bright parts on the
+  first frame and keep that choice. They only swap by themselves if the
+  current choice lights over 60% of the sign for 3 seconds straight and the
+  other choice would light clearly less (a scene that has turned into a wall
+  of light). Select swaps by hand; `SSS_LIVE_AUTOFLIP=0` turns automatic
+  swapping off.
 - People only runs the person model on every frame (~28 ms on a Pi 5), paints
   the background the opposite of the people, and leaves it dark on the sign.
 - Brightness can't be set per pixel: each MAX7219 chip has one brightness for
