@@ -4,7 +4,25 @@ import numpy as np
 from loguru import logger
 
 from demos.live.render import Renderer
-from demos.live.source import LiveSource
+from demos.live.source import LiveSource, classify
+
+
+def _env_number(name, default):
+    """
+    Read a number from an environment variable.
+
+    Args:
+        name (str): Variable name
+        default (float): Value if it is unset or not a number
+
+    Returns:
+        float: The number
+    """
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return default
+
 
 # How long (in frames) to show a mode name or PAUSED after a button press
 LABEL_FRAMES = 15
@@ -19,7 +37,9 @@ class Live:
     The source comes from the SSS_LIVE_URL environment variable, for example:
         SSS_LIVE_URL="https://www.youtube.com/@LofiGirl/live" python3 main.py demo live
     Leave it unset (or set it to "camera") to use the first camera found.
-    SSS_LIVE_ZOOM (1, 1.5, 2 or 3) sets the starting zoom.
+    SSS_LIVE_ZOOM (1, 1.5, 2 or 3) sets the starting zoom, SSS_LIVE_ROTATE
+    (90, 180, 270) rotates a sideways source clockwise, and SSS_LIVE_MIRROR=1/0
+    flips it left-right (on by default for cameras).
 
     Controls: UP/DOWN change the picture mode, LEFT/RIGHT zoom out/in, the
     primary button freezes the frame.
@@ -49,11 +69,17 @@ class Live:
 
         self.spec = os.environ.get("SSS_LIVE_URL", "camera")
         self.source = None
-        try:
-            zoom = float(os.environ.get("SSS_LIVE_ZOOM", "1"))
-        except ValueError:
-            zoom = 1.0
-        self.renderer = Renderer(screen.width, screen.height, zoom)
+        self.renderer = Renderer(
+            screen.width,
+            screen.height,
+            zoom=_env_number("SSS_LIVE_ZOOM", 1.0),
+            rotate=int(_env_number("SSS_LIVE_ROTATE", 0)),
+            # Cameras default to mirrored so people see themselves like a mirror
+            mirror=os.environ.get(
+                "SSS_LIVE_MIRROR", "1" if classify(self.spec) == "camera" else "0"
+            )
+            == "1",
+        )
         self.paused = False
 
     def run(self):

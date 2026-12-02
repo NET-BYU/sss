@@ -37,11 +37,19 @@ BAR_CHECK_FRAMES = 30
 
 MODES = ["SHAPES", "COLOR", "DETAIL", "INVERT"]
 
+# Clockwise rotations for sources mounted sideways or upside down
+ROTATIONS = {
+    0: None,
+    90: cv2.ROTATE_90_CLOCKWISE,
+    180: cv2.ROTATE_180,
+    270: cv2.ROTATE_90_COUNTERCLOCKWISE,
+}
+
 
 class Renderer:
     """Converts BGR frames into segment values, with picture modes and zoom"""
 
-    def __init__(self, width, height, zoom=1.0):
+    def __init__(self, width, height, zoom=1.0, rotate=0, mirror=False):
         """
         Constructor
 
@@ -49,7 +57,12 @@ class Renderer:
             width (int): Screen width in pixels
             height (int): Screen height in pixels
             zoom (float): Starting zoom; snapped to the nearest of ZOOMS
+            rotate (int): Clockwise rotation of the source: 0, 90, 180 or 270
+            mirror (bool): Flip left-right, like a mirror (natural for a
+                camera that faces the people looking at the sign)
         """
+        self.rotate = ROTATIONS.get(rotate % 360)
+        self.mirror = mirror
         self.width = width
         self.height = height
         self.aspect = width * PIXEL_ASPECT / height  # Physical shape of the sign
@@ -111,6 +124,10 @@ class Renderer:
         Returns:
             np.ndarray: (height, width, 3) BGR image
         """
+        if self.rotate is not None:
+            frame = cv2.rotate(frame, self.rotate)
+        if self.mirror:
+            frame = cv2.flip(frame, 1)
         frame = self._trim_bars(frame)
         h, w = frame.shape[:2]
         if w / h > self.aspect:

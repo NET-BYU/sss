@@ -33,7 +33,10 @@ Drop the `-s` to run on the sign (add `-n` for the new Pico hardware).
 | `https://www.youtube.com/watch?v=...`  | A YouTube video or live stream (yt-dlp) |
 | `https://.../stream.m3u8`, `rtsp://...` | Any stream ffmpeg can open             |
 
-`SSS_LIVE_ZOOM` (1, 1.5, 2 or 3) sets the starting zoom. The demo only runs when
+`SSS_LIVE_ZOOM` (1, 1.5, 2 or 3) sets the starting zoom. `SSS_LIVE_ROTATE`
+(90, 180 or 270) rotates a sideways or upside-down source clockwise, and
+`SSS_LIVE_MIRROR=1` or `0` flips it left-right; cameras are mirrored by default
+so people in front of the sign see themselves like in a mirror. The demo only runs when
 started; it is not part of the kiosk rotation.
 
 ## Controls
