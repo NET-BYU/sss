@@ -19,8 +19,10 @@ class Live:
     The source comes from the SSS_LIVE_URL environment variable, for example:
         SSS_LIVE_URL="https://www.youtube.com/@LofiGirl/live" python3 main.py demo live
     Leave it unset (or set it to "camera") to use the first camera found.
+    SSS_LIVE_ZOOM (1, 1.5, 2 or 3) sets the starting zoom.
 
-    Controls: UP/DOWN change the picture mode, the primary button freezes the frame.
+    Controls: UP/DOWN change the picture mode, LEFT/RIGHT zoom out/in, the
+    primary button freezes the frame.
     """
 
     demo_time = None  # Only runs when started, never in the kiosk rotation
@@ -47,7 +49,11 @@ class Live:
 
         self.spec = os.environ.get("SSS_LIVE_URL", "camera")
         self.source = None
-        self.renderer = Renderer(screen.width, screen.height)
+        try:
+            zoom = float(os.environ.get("SSS_LIVE_ZOOM", "1"))
+        except ValueError:
+            zoom = 1.0
+        self.renderer = Renderer(screen.width, screen.height, zoom)
         self.paused = False
 
     def run(self):
@@ -111,6 +117,10 @@ class Live:
                 labels.append(self.renderer.next_mode(1))
             elif key == "DOWN_P":
                 labels.append(self.renderer.next_mode(-1))
+            elif key == "RIGHT_P":
+                labels.append(self.renderer.next_zoom(1))
+            elif key == "LEFT_P":
+                labels.append(self.renderer.next_zoom(-1))
             elif key == "PRI_P":
                 self.paused = not self.paused
                 labels.append("PAUSED" if self.paused else "LIVE")

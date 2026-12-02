@@ -2,55 +2,67 @@
 Turns video frames into 48x48 grids of seven-segment pixel values.
 
 Each pixel is half of a seven-segment digit with four sides it can light:
-1 = bottom, 2 = left, 4 = top, 8 = right. Lighting more sides makes the pixel
-look brighter, which gives five shades of gray.
+1 = bottom, 2 = left, 4 = top, 8 = right. Pixels are about 5/3 as wide as they
+are tall, so the 48x48 grid is physically a 5:3 widescreen picture.
+
+On the sign, scattered half-lit segments read as noise rather than gray, so the
+main modes light few segments: solid shapes for the brightest parts of the
+picture, on a dark background.
 """
 
 import cv2
 import numpy as np
 
-# Five shades from dark to bright: none, left, left+right, left+top+right, all
+# Width / height of one pixel (half a digit) on the sign. The simulator draws
+# digits 25 wide and 30 tall, i.e. pixels 25 x 15.
+PIXEL_ASPECT = 25 / 15
+
+# Segment values used for drawing
+OFF = 0x0
+HALF = 0xA  # left + right sides
+FULL = 0xF  # all four sides
+# Five shades from dark to bright (DETAIL mode): none, left, left+right,
+# left+top+right, all
 SHADES = np.array([0x0, 0x2, 0xA, 0xE, 0xF], dtype=np.uint8)
 
-# Segment patterns for the edge mode, chosen to follow the direction of the edge
-EDGE_VERTICAL = 0xA  # left + right: a vertical stroke
-EDGE_HORIZONTAL = 0x5  # top + bottom: a horizontal stroke
-EDGE_BOTH = 0xF  # a corner or very strong edge
+# Fraction of the picture to leave dark, and to light fully, in the shape modes
+DARK_FRACTION = 0.60
+FULL_FRACTION = 0.82
 
-# 4x4 ordered-dither thresholds in [0, 1). A fixed pattern (rather than error
-# diffusion) keeps still areas from shimmering from one frame to the next.
-BAYER4 = (
-    np.array(
-        [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]],
-        dtype=np.float32,
-    )
-    + 0.5
-) / 16
+ZOOMS = [1.0, 1.5, 2.0, 3.0]
 
-MODES = ["GRAY", "CONTRAST", "EDGES", "INVERT"]
+MODES = ["SHAPES", "COLOR", "DETAIL", "INVERT"]
 
 
 class Renderer:
-    """Converts BGR frames into segment values, with a few picture modes"""
+    """Converts BGR frames into segment values, with picture modes and zoom"""
 
-    def __init__(self, width, height):
+    def __init__(self, width, height, zoom=1.0):
         """
         Constructor
 
         Args:
             width (int): Screen width in pixels
             height (int): Screen height in pixels
+            zoom (float): Starting zoom; snapped to the nearest of ZOOMS
         """
         self.width = width
         self.height = height
+        self.aspect = width * PIXEL_ASPECT / height  # Physical shape of the sign
         self.mode = 0
-        self.dither = np.tile(BAYER4, (height // 4 + 1, width // 4 + 1))[
-            :height, :width
-        ]
-        self.clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(4, 4))
-        # Smoothed brightness range, so auto-contrast doesn't flicker
-        self.low = None
-        self.high = None
+        self.zoom_index = int(np.argmin([abs(z - zoom) for z in ZOOMS]))
+        self.clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
+        self._reset_smoothing()
+
+    def _reset_smoothing(self):
+        """Forget the previous frame so the next one isn't blended with it"""
+        self.prev = None  # Smoothed picture from the last frame
+        self.thresholds = None  # Smoothed (half, full) brightness thresholds
+
+    @property
+    def zoom(self):
+        """Current zoom factor"""
+        return ZOOMS[self.zoom_index]
 
     def next_mode(self, step):
         """
@@ -60,28 +72,50 @@ class Renderer:
             step (int): +1 for the next mode, -1 for the previous one
 
         Returns:
-            str: Name of the new mode
+            str: Label for the new mode
         """
         self.mode = (self.mode + step) % len(MODES)
+        self._reset_smoothing()
         return MODES[self.mode]
 
-    def crop_square(self, frame, size):
+    def next_zoom(self, step):
         """
-        Crop the center square of a frame and scale it to size x size grayscale.
+        Zoom in or out.
+
+        Args:
+            step (int): +1 to zoom in, -1 to zoom out
+
+        Returns:
+            str: Label for the new zoom
+        """
+        self.zoom_index = max(0, min(len(ZOOMS) - 1, self.zoom_index + step))
+        self._reset_smoothing()
+        return f"ZOOM {self.zoom:g}"
+
+    def crop(self, frame):
+        """
+        Crop the middle of a frame to the sign's shape (and zoom) and scale it
+        down to one value per pixel.
 
         Args:
             frame (np.ndarray): BGR frame
-            size (tuple): (width, height) to scale to
 
         Returns:
-            np.ndarray: float32 grayscale image in [0, 255]
+            np.ndarray: (height, width, 3) BGR image
         """
         h, w = frame.shape[:2]
-        side = min(h, w)
-        y0, x0 = (h - side) // 2, (w - side) // 2
-        gray = cv2.cvtColor(frame[y0 : y0 + side, x0 : x0 + side], cv2.COLOR_BGR2GRAY)
+        if w / h > self.aspect:
+            crop_w, crop_h = h * self.aspect, h
+        else:
+            crop_w, crop_h = w, w / self.aspect
+        crop_w, crop_h = int(crop_w / self.zoom), int(crop_h / self.zoom)
+        x0, y0 = (w - crop_w) // 2, (h - crop_h) // 2
         # INTER_AREA averages the pixels being merged, which avoids aliasing
-        return cv2.resize(gray, size, interpolation=cv2.INTER_AREA).astype(np.float32)
+        return cv2.resize(
+            frame[y0 : y0 + crop_h, x0 : x0 + crop_w],
+            (self.width, self.height),
+            interpolation=cv2.INTER_AREA,
+        )
 
     def render(self, frame):
         """
@@ -94,72 +128,85 @@ class Renderer:
             np.ndarray: (height, width) uint8 array of segment values
         """
         name = MODES[self.mode]
-        if name == "EDGES":
-            return self._edges(frame)
+        small = self.crop(frame)
 
-        gray = self.crop_square(frame, (self.width, self.height))
-        if name == "CONTRAST":
-            # Local contrast boost, then hard steps with no dithering
-            boosted = self.clahe.apply(gray.astype(np.uint8)).astype(np.float32)
+        if name == "COLOR":
+            picture = self._color_contrast(small)
+        else:
+            picture = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        if name == "INVERT":
+            picture = 255 - picture
+
+        picture = self._smooth(picture)
+
+        if name == "DETAIL":
+            # All five shades, with local contrast boosted so faces and
+            # textures show; busier, but shows the most
+            boosted = self.clahe.apply(picture.astype(np.uint8)).astype(np.float32)
             level = np.clip(boosted / 256 * len(SHADES), 0, len(SHADES) - 1)
             return SHADES[level.astype(np.uint8)]
+        return self._shapes(picture)
 
-        level = self._stretch(gray)
-        if name == "INVERT":
-            level = 1 - level
-        # Spread values across the five shades using the dither pattern
-        level = np.floor(level * (len(SHADES) - 1) + self.dither)
-        return SHADES[np.clip(level, 0, len(SHADES) - 1).astype(np.uint8)]
-
-    def _stretch(self, gray):
+    def _smooth(self, picture):
         """
-        Auto-contrast: map the frame's darkest and brightest few percent to
-        black and white, easing the range over time to avoid flicker.
+        Blur slightly and blend with the previous frame, so shape edges don't
+        flicker between segments from frame to frame.
 
         Args:
-            gray (np.ndarray): float32 grayscale image
+            picture (np.ndarray): float32 image
 
         Returns:
-            np.ndarray: float32 image in [0, 1]
+            np.ndarray: Smoothed float32 image
         """
-        low, high = np.percentile(gray, (2, 98))
-        if self.low is None:
-            self.low, self.high = low, high
-        else:
-            self.low += 0.2 * (low - self.low)
-            self.high += 0.2 * (high - self.high)
-        # Don't stretch near-flat frames into noise
-        span = max(self.high - self.low, 32)
-        return np.clip((gray - self.low) / span, 0, 1)
+        picture = cv2.GaussianBlur(picture, (3, 3), 0)
+        if self.prev is not None:
+            picture = 0.5 * picture + 0.5 * self.prev
+        self.prev = picture
+        return picture
 
-    def _edges(self, frame):
+    def _shapes(self, picture):
         """
-        Draw edges with segments that follow their direction: vertical edges
-        light the left and right sides, horizontal edges the top and bottom.
+        Light only the brightest parts of the picture: the brightest areas get
+        all four sides, the next brightest two, everything else stays dark.
 
         Args:
-            frame (np.ndarray): BGR frame
+            picture (np.ndarray): float32 image
 
         Returns:
             np.ndarray: (height, width) uint8 array of segment values
         """
-        # Find edges at 4x resolution, then pool, so thin lines aren't lost
-        big = self.crop_square(frame, (self.width * 4, self.height * 4))
-        big = cv2.GaussianBlur(big, (3, 3), 0)
-        gx = np.abs(cv2.Sobel(big, cv2.CV_32F, 1, 0, ksize=3))
-        gy = np.abs(cv2.Sobel(big, cv2.CV_32F, 0, 1, ksize=3))
-        size = (self.width, self.height)
-        gx = cv2.resize(gx, size, interpolation=cv2.INTER_AREA)
-        gy = cv2.resize(gy, size, interpolation=cv2.INTER_AREA)
+        half, full = np.percentile(picture, (DARK_FRACTION * 100, FULL_FRACTION * 100))
+        # Don't light noise in a nearly flat picture (a dark scene, a fade):
+        # thresholds must sit clearly above the darkest part of the frame
+        floor = np.percentile(picture, 5)
+        half, full = max(half, floor + 24), max(full, floor + 48)
+        # Ease thresholds over time so the whole picture doesn't pump when
+        # something bright enters the frame
+        if self.thresholds is not None:
+            half = 0.7 * self.thresholds[0] + 0.3 * half
+            full = 0.7 * self.thresholds[1] + 0.3 * full
+        self.thresholds = (half, full)
 
-        mag = np.hypot(gx, gy)
-        # Keep roughly the strongest fifth of the picture as edges
-        threshold = max(np.percentile(mag, 80), 20)
-        edge = mag > threshold
-
-        out = np.zeros(mag.shape, dtype=np.uint8)
-        # A large x-gradient means brightness changes left-to-right: a vertical edge
-        out[edge & (gx > 1.5 * gy)] = EDGE_VERTICAL
-        out[edge & (gy > 1.5 * gx)] = EDGE_HORIZONTAL
-        out[edge & (out == 0)] = EDGE_BOTH
+        out = np.full(picture.shape, OFF, dtype=np.uint8)
+        out[picture > half] = HALF
+        out[picture > full] = FULL
         return out
+
+    def _color_contrast(self, small):
+        """
+        Brightness that also counts color: how far each pixel's color is from
+        the picture's typical color is added to its lightness, so a red sweater
+        stands out from a brown wall of the same brightness.
+
+        Args:
+            small (np.ndarray): BGR image
+
+        Returns:
+            np.ndarray: float32 image in [0, 255]
+        """
+        lab = cv2.cvtColor(small, cv2.COLOR_BGR2LAB).astype(np.float32)
+        lightness, color = lab[..., 0], lab[..., 1:]
+        typical = np.median(color.reshape(-1, 2), axis=0)
+        distance = np.linalg.norm(color - typical, axis=2)
+        mixed = 0.6 * lightness + 1.4 * distance
+        return cv2.normalize(mixed, None, 0, 255, cv2.NORM_MINMAX)

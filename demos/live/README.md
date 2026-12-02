@@ -33,15 +33,26 @@ Drop the `-s` to run on the sign (add `-n` for the new Pico hardware).
 | `https://www.youtube.com/watch?v=...`  | A YouTube video or live stream (yt-dlp) |
 | `https://.../stream.m3u8`, `rtsp://...` | Any stream ffmpeg can open             |
 
-The demo crops the center square of the picture and only runs when started; it
-is not part of the kiosk rotation.
+`SSS_LIVE_ZOOM` (1, 1.5, 2 or 3) sets the starting zoom. The demo only runs when
+started; it is not part of the kiosk rotation.
 
 ## Controls
 
 | Button       | Action                                            |
 | ------------ | ------------------------------------------------- |
-| Up / Down    | Picture mode: GRAY, CONTRAST, EDGES, INVERT       |
+| Up / Down    | Picture mode (see below)                          |
+| Left / Right | Zoom out / in: 1, 1.5, 2, 3                        |
 | Primary      | Freeze / unfreeze the picture                     |
+
+| Mode   | Shows                                                                 |
+| ------ | --------------------------------------------------------------------- |
+| SHAPES | Brightest ~40% of the picture as solid shapes (default)               |
+| COLOR  | Like SHAPES, but colorful areas count as bright, so a red shirt on a brown wall stands out |
+| DETAIL | All five shades with local contrast boost; busier but shows the most |
+| INVERT | SHAPES for the darkest parts, for bright scenes or dark subjects      |
+
+The sign only has 1,152 digits, so big, high-contrast, moving subjects read best.
+Busy scenes usually look much better zoomed in.
 
 ## How it works
 
@@ -53,6 +64,9 @@ is not part of the kiosk rotation.
 - If the source fails or ends, the sign shows `NO SIGNAL` (or `NO CAMERA`,
   `NO YT-DLP`) and keeps retrying in the background, backing off from 5 to 30
   seconds. YouTube links are re-resolved on each retry since they expire.
-- Each pixel is half a seven-segment digit. Lighting 0-4 of its sides gives
-  five shades; GRAY mode dithers between them, EDGES mode lights the sides that
-  match each edge's direction.
+- Each pixel is half a seven-segment digit, about 5/3 as wide as it is tall,
+  so the sign is a 5:3 picture: the middle of the video is cropped to that
+  shape (a 16:9 video loses only its edges).
+- Scattered half-lit segments read as noise on the sign, so the shape modes
+  only light the brightest parts, with thresholds that ease over time to avoid
+  flicker.
