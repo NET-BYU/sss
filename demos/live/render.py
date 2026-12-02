@@ -35,7 +35,16 @@ ZOOMS = [1.0, 1.5, 2.0, 3.0]
 BAR_LEVEL = 24
 BAR_CHECK_FRAMES = 30
 
-MODES = ["SHAPES", "COLOR", "DETAIL", "INVERT"]
+MODES = ["SKETCH", "SHAPES", "COLOR", "DETAIL", "INVERT"]
+
+# SKETCH mode: how dark (0 = the brightest part of the picture, 1 = the
+# darkest) a pixel must be for each shade. The lightest ~40% stays off, so on a
+# face the skin is dark on the sign and eyes, brows, hair and shadows are drawn,
+# like a pencil sketch. Same split as the pre-processed videos in demos/video.
+SKETCH_STEPS = np.array([5, 7, 9, 11], dtype=np.float32) / 13
+
+# A pixel belongs to a person (PEOPLE on) if at least this much of it is person
+PERSON_LEVEL = 0.5
 
 # Clockwise rotations for sources mounted sideways or upside down
 ROTATIONS = {
@@ -49,7 +58,16 @@ ROTATIONS = {
 class Renderer:
     """Converts BGR frames into segment values, with picture modes and zoom"""
 
-    def __init__(self, width, height, zoom=1.0, rotate=0, mirror=False):
+    def __init__(
+        self,
+        width,
+        height,
+        zoom=1.0,
+        rotate=0,
+        mirror=False,
+        people=None,
+        people_only=False,
+    ):
         """
         Constructor
 
@@ -60,7 +78,11 @@ class Renderer:
             rotate (int): Clockwise rotation of the source: 0, 90, 180 or 270
             mirror (bool): Flip left-right, like a mirror (natural for a
                 camera that faces the people looking at the sign)
+            people (PeopleMask | None): Person finder, if its model is installed
+            people_only (bool): Start with everything but people left dark
         """
+        self.people = people
+        self.people_only = people_only and people is not None
         self.rotate = ROTATIONS.get(rotate % 360)
         self.mirror = mirror
         self.width = width
@@ -79,6 +101,12 @@ class Renderer:
         self.thresholds = None  # Smoothed (half, full) brightness thresholds
         self.bright_score = 0.0  # Recent share of frames with a bright background
         self.inverted = False  # Whether SHAPES is currently lighting the dark side
+        self.stretch = None  # Smoothed (lightest, darkest) levels for SKETCH
+        self.prev_mask = None  # Smoothed person mask from the last frame
+        self.darker_score = (
+            0.0  # Recent share of frames with people darker than the room
+        )
+        self.person_darker = False
 
     @property
     def zoom(self):
@@ -113,10 +141,23 @@ class Renderer:
         self._reset_smoothing()
         return f"ZOOM {self.zoom:g}"
 
+    def toggle_people(self):
+        """
+        Turn people-only on or off.
+
+        Returns:
+            str: Label for the new setting
+        """
+        if self.people is None:
+            return "NO MODEL"
+        self.people_only = not self.people_only
+        self._reset_smoothing()
+        return "PEOPLE" if self.people_only else "ALL"
+
     def crop(self, frame):
         """
-        Crop the middle of a frame to the sign's shape (and zoom) and scale it
-        down to one value per pixel.
+        Orient a frame, then crop it to the sign's shape (and zoom) and scale
+        it down to one value per pixel.
 
         Args:
             frame (np.ndarray): BGR frame
@@ -124,11 +165,35 @@ class Renderer:
         Returns:
             np.ndarray: (height, width, 3) BGR image
         """
+        return self._fit(self._orient(frame))
+
+    def _orient(self, frame):
+        """
+        Rotate, mirror and trim letterbox bars.
+
+        Args:
+            frame (np.ndarray): BGR frame
+
+        Returns:
+            np.ndarray: The frame as it should appear, without bars
+        """
         if self.rotate is not None:
             frame = cv2.rotate(frame, self.rotate)
         if self.mirror:
             frame = cv2.flip(frame, 1)
-        frame = self._trim_bars(frame)
+        return self._trim_bars(frame)
+
+    def _fit(self, frame):
+        """
+        Crop the middle to the sign's shape (and zoom) and scale down to one
+        value per pixel.
+
+        Args:
+            frame (np.ndarray): Oriented image (BGR, or a single-channel mask)
+
+        Returns:
+            np.ndarray: (height, width[, 3]) image
+        """
         h, w = frame.shape[:2]
         if w / h > self.aspect:
             crop_w, crop_h = h * self.aspect, h
@@ -190,7 +255,9 @@ class Renderer:
             np.ndarray: (height, width) uint8 array of segment values
         """
         name = MODES[self.mode]
-        small = self.crop(frame)
+        frame = self._orient(frame)
+        small = self._fit(frame)
+        subject = self._person_mask(frame)  # None, or True where a person is
 
         if name == "COLOR":
             picture = self._color_contrast(small)
@@ -200,14 +267,100 @@ class Renderer:
             picture = 255 - picture
 
         picture = self._smooth(picture)
+        if subject is not None:
+            if np.count_nonzero(subject) < 8:
+                # Nobody in view: leave the sign dark
+                return np.full(picture.shape, OFF, dtype=np.uint8)
+            picture = self._hide_background(picture, subject)
 
-        if name == "DETAIL":
+        if name == "SKETCH":
+            out = self._sketch(picture)
+        elif name == "DETAIL":
             # All five shades, with local contrast boosted so faces and
             # textures show; busier, but shows the most
             boosted = self.clahe.apply(picture.astype(np.uint8)).astype(np.float32)
             level = np.clip(boosted / 256 * len(SHADES), 0, len(SHADES) - 1)
-            return SHADES[level.astype(np.uint8)]
-        return self._shapes(picture)
+            out = SHADES[level.astype(np.uint8)]
+        else:
+            out = self._shapes(picture)
+
+        if subject is not None:
+            out[~subject] = OFF
+        return out
+
+    def _person_mask(self, frame):
+        """
+        Find people in the frame, if people-only is on.
+
+        Args:
+            frame (np.ndarray): Oriented BGR frame
+
+        Returns:
+            np.ndarray | None: (height, width) bool array, True on people
+        """
+        if not (self.people_only and self.people is not None):
+            return None
+        mask = self._fit(self.people.find(frame))
+        # Blend with the last frame so the outline doesn't flicker
+        if self.prev_mask is not None:
+            mask = 0.5 * mask + 0.5 * self.prev_mask
+        self.prev_mask = mask
+        return mask >= PERSON_LEVEL
+
+    def _hide_background(self, picture, subject):
+        """
+        Paint the background the opposite of the people (white behind a dark
+        person, black behind a light one). The modes then treat the people as
+        the part to light, and shade them relative to the whole picture, which
+        keeps a flat subject such as a silhouette fully lit.
+
+        Args:
+            picture (np.ndarray): float32 image
+            subject (np.ndarray): bool array, True on people
+
+        Returns:
+            np.ndarray: The picture with its background replaced
+        """
+        background = ~subject
+        if background.any():
+            darker = np.median(picture[subject]) < np.median(picture[background])
+            # Hysteresis so a person about as bright as the room doesn't flip
+            self.darker_score = 0.7 * self.darker_score + 0.3 * darker
+            if self.darker_score > 0.6:
+                self.person_darker = True
+            elif self.darker_score < 0.4:
+                self.person_darker = False
+        picture = picture.copy()
+        picture[background] = 255 if self.person_darker else 0
+        return picture
+
+    def _sketch(self, picture):
+        """
+        Light the dark parts of the picture, in five shades, like pencil on
+        paper: on a face, eyes, brows, hair and shadows are drawn and the skin
+        is left dark. When most of the picture is dark, the bright parts are
+        drawn instead, so the sign always lights the smaller part.
+
+        Args:
+            picture (np.ndarray): float32 image
+
+        Returns:
+            np.ndarray: (height, width) uint8 array of segment values
+        """
+        if not self._background_is_bright(picture):
+            # Mostly dark picture (night, a stage): drawing the dark parts
+            # would light the whole background, so draw the bright parts
+            picture = 255 - picture
+        light, dark = np.percentile(picture, (99, 1))
+        if self.stretch is not None:
+            # Ease the range over time so the picture doesn't pump
+            light = 0.7 * self.stretch[0] + 0.3 * light
+            dark = 0.7 * self.stretch[1] + 0.3 * dark
+        self.stretch = (light, dark)
+        # Don't stretch a near-flat picture into noise
+        darkness = (light - picture) / max(light - dark, 48)
+        level = np.searchsorted(SKETCH_STEPS, np.clip(darkness, 0, 1))
+        return SHADES[level]
 
     def _smooth(self, picture):
         """
@@ -281,7 +434,9 @@ class Renderer:
         elif self.bright_score < 0.4:
             self.inverted = False
         if self.inverted != was_inverted:
-            self.thresholds = None  # Old thresholds were for the other polarity
+            # Old levels were for the other polarity
+            self.thresholds = None
+            self.stretch = None
         return self.inverted
 
     def _color_contrast(self, small):

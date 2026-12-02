@@ -5,8 +5,9 @@ direct stream URL, a local video file, or a plugged-in camera.
 
 ## Setup
 
-YouTube links need [yt-dlp](https://github.com/yt-dlp/yt-dlp). Install it into
-the SSS Python environment from the `sss` directory:
+YouTube links need [yt-dlp](https://github.com/yt-dlp/yt-dlp), and hiding the
+background needs a person-segmentation model (OpenCV's PP-HumanSeg, ~6 MB).
+Install both from the `sss` directory:
 
 ```bash
 ./demos/live/setup.sh
@@ -36,7 +37,9 @@ Drop the `-s` to run on the sign (add `-n` for the new Pico hardware).
 `SSS_LIVE_ZOOM` (1, 1.5, 2 or 3) sets the starting zoom. `SSS_LIVE_ROTATE`
 (90, 180 or 270) rotates a sideways or upside-down source clockwise, and
 `SSS_LIVE_MIRROR=1` or `0` flips it left-right; cameras are mirrored by default
-so people in front of the sign see themselves like in a mirror. The demo only runs when
+so people in front of the sign see themselves like in a mirror.
+`SSS_LIVE_PEOPLE=1` or `0` hides everything but people (on by default for
+cameras). The demo only runs when
 started; it is not part of the kiosk rotation.
 
 ## Controls
@@ -45,11 +48,13 @@ started; it is not part of the kiosk rotation.
 | ------------ | ------------------------------------------------- |
 | Up / Down    | Picture mode (see below)                          |
 | Left / Right | Zoom out / in: 1, 1.5, 2, 3                        |
+| Secondary    | People only (hide the background) on / off        |
 | Primary      | Freeze / unfreeze the picture                     |
 
 | Mode   | Shows                                                                 |
 | ------ | --------------------------------------------------------------------- |
-| SHAPES | The subject as solid shapes (default): the brightest ~40%, or the darkest when the background is bright |
+| SKETCH | Five shades, lighting the smaller side of the picture (default). On a bright scene the dark parts are drawn, so a face shows eyes, brows and hair like a pencil sketch |
+| SHAPES | The subject as solid shapes: the brightest ~40%, or the darkest when the background is bright |
 | COLOR  | Like SHAPES, but colorful areas count as bright, so a red shirt on a brown wall stands out |
 | DETAIL | All five shades with local contrast boost; busier but shows the most |
 | INVERT | SHAPES for the darkest parts, for bright scenes or dark subjects      |
@@ -71,6 +76,12 @@ Busy scenes usually look much better zoomed in.
   so the sign is a 5:3 picture: the middle of the video is cropped to that
   shape (a 16:9 video loses only its edges). Black letterbox bars baked
   into a video (widescreen films) are detected and trimmed first.
-- Scattered half-lit segments read as noise on the sign, so the shape modes
-  only light the brightest parts, with thresholds that ease over time to avoid
-  flicker.
+- Scattered half-lit segments read as noise on the sign, so the modes light
+  the smaller part of the picture, with levels that ease over time to avoid
+  flicker. SKETCH uses the same five-shade split as the pre-processed videos in
+  `demos/video`.
+- People only runs the person model on every frame (~28 ms on a Pi 5), paints
+  the background the opposite of the people, and leaves it dark on the sign.
+- Brightness can't be set per pixel: each MAX7219 chip has one brightness for
+  its 8 digits, so the sign has 144 brightness zones of 8x1 digits. This demo
+  leaves brightness alone.

@@ -3,6 +3,7 @@ import os
 import numpy as np
 from loguru import logger
 
+from demos.live.people import PeopleMask
 from demos.live.render import Renderer
 from demos.live.source import LiveSource, classify
 
@@ -41,8 +42,11 @@ class Live:
     (90, 180, 270) rotates a sideways source clockwise, and SSS_LIVE_MIRROR=1/0
     flips it left-right (on by default for cameras).
 
+    SSS_LIVE_PEOPLE=1/0 shows only people, hiding the background (on by
+    default for cameras; needs the model from setup.sh).
+
     Controls: UP/DOWN change the picture mode, LEFT/RIGHT zoom out/in, the
-    primary button freezes the frame.
+    secondary button toggles people-only, the primary button freezes the frame.
     """
 
     demo_time = None  # Only runs when started, never in the kiosk rotation
@@ -69,15 +73,17 @@ class Live:
 
         self.spec = os.environ.get("SSS_LIVE_URL", "camera")
         self.source = None
+        is_camera = classify(self.spec) == "camera"
         self.renderer = Renderer(
             screen.width,
             screen.height,
             zoom=_env_number("SSS_LIVE_ZOOM", 1.0),
             rotate=int(_env_number("SSS_LIVE_ROTATE", 0)),
             # Cameras default to mirrored so people see themselves like a mirror
-            mirror=os.environ.get(
-                "SSS_LIVE_MIRROR", "1" if classify(self.spec) == "camera" else "0"
-            )
+            mirror=os.environ.get("SSS_LIVE_MIRROR", "1" if is_camera else "0") == "1",
+            # Hide the background (show only people): on by default for cameras
+            people=PeopleMask.load(),
+            people_only=os.environ.get("SSS_LIVE_PEOPLE", "1" if is_camera else "0")
             == "1",
         )
         self.paused = False
@@ -147,6 +153,8 @@ class Live:
                 labels.append(self.renderer.next_zoom(1))
             elif key == "LEFT_P":
                 labels.append(self.renderer.next_zoom(-1))
+            elif key == "SEC_P":
+                labels.append(self.renderer.toggle_people())
             elif key == "PRI_P":
                 self.paused = not self.paused
                 labels.append("PAUSED" if self.paused else "LIVE")
