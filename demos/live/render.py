@@ -39,6 +39,10 @@ BAR_CHECK_FRAMES = 30
 
 MODES = ["SKETCH", "SHAPES", "COLOR", "DETAIL", "INVERT"]
 
+# Brightness cut-offs (0-1) between the five SHADES when turning a drawing
+# into segments; below the first stays dark
+CANVAS_LEVELS = np.array([0.12, 0.3, 0.5, 0.7], dtype=np.float32)
+
 # SKETCH mode: how dark (0 = the brightest part of the picture, 1 = the
 # darkest) a pixel must be for each shade. The lightest ~40% stays off, so on a
 # face the skin is dark on the sign and eyes, brows, hair and shadows are drawn,
@@ -569,3 +573,73 @@ class _Sustained:
             self.since = None
             return True
         return False
+
+
+def canvas_size(width, height, scale=10):
+    """
+    Size of a drawing canvas with the sign's physical shape, so circles drawn
+    on it come out round on the sign.
+
+    Args:
+        width (int): Screen width in pixels
+        height (int): Screen height in pixels
+        scale (int): Canvas units per pixel row
+
+    Returns:
+        tuple: (canvas width, canvas height)
+    """
+    return round(width * PIXEL_ASPECT * scale), height * scale
+
+
+def canvas_to_segments(canvas, width, height):
+    """
+    Shrink a grayscale drawing (0-255, made at canvas_size) to the sign and
+    turn its brightness into the five segment shades.
+
+    Args:
+        canvas (np.ndarray): uint8 grayscale drawing
+        width (int): Screen width in pixels
+        height (int): Screen height in pixels
+
+    Returns:
+        np.ndarray: (height, width) uint8 array of segment values
+    """
+    small = cv2.resize(canvas, (width, height), interpolation=cv2.INTER_AREA)
+    return SHADES[np.searchsorted(CANVAS_LEVELS, small.astype(np.float32) / 255)]
+
+
+def draw(screen, values, shown):
+    """
+    Draw a frame, sending only the digits that changed.
+
+    Args:
+        screen (Display): The sign
+        values (np.ndarray): (height, width) segment values for the new frame
+        shown (np.ndarray): Values currently on the sign; updated in place
+    """
+    # A digit holds two pixels stacked vertically: an even row and the odd
+    # row below it. Redraw a digit if either of its pixels changed.
+    changed = (values[0::2] != shown[0::2]) | (values[1::2] != shown[1::2])
+    for row, x in np.argwhere(changed).tolist():
+        # .tolist() gives plain ints; the Pico driver rejects numpy ints
+        y = row * 2
+        # combine=False wipes the whole digit, then the bottom half is
+        # OR'd in, so no segments from the previous frame are left behind
+        screen.draw_pixel(x, y, int(values[y, x]), combine=False)
+        screen.draw_pixel(x, y + 1, int(values[y + 1, x]), combine=True)
+    shown[:] = values
+    screen.push()
+
+
+def show_text(screen, text):
+    """
+    Clear the sign and show a short centered message.
+
+    Args:
+        screen (Display): The sign
+        text (str): Message to show
+    """
+    screen.clear()
+    x = max((screen.width - len(text)) // 2, 0)
+    y = (screen.height // 2) & ~1  # draw_text is simplest on even rows
+    screen.draw_text(x, y - 2, text, push=True)

@@ -46,6 +46,7 @@ TITLES = {
     "all_on": "All Segments On",
     "live": "Live Feed",
     "netlab_flag": "NET Lab Flag",
+    "planes": "Planes Overhead",
     "welcome_netlab": "Welcome NET Lab",
 }
 GROUP_LETTER = {"live": "L", "games": "G", "animations": "A", "tools": "T"}

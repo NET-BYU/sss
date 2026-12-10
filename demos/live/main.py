@@ -4,7 +4,7 @@ import numpy as np
 from loguru import logger
 
 from demos.live.people import PeopleMask
-from demos.live.render import Renderer
+from demos.live.render import Renderer, draw, show_text
 from demos.live.source import LiveSource, classify
 
 
@@ -166,37 +166,12 @@ class Live:
         return labels
 
     def draw(self, values, shown):
-        """
-        Draw a frame, sending only the digits that changed.
-
-        Args:
-            values (np.ndarray): (height, width) segment values for the new frame
-            shown (np.ndarray): Values currently on the sign; updated in place
-        """
-        # A digit holds two pixels stacked vertically: an even row and the odd
-        # row below it. Redraw a digit if either of its pixels changed.
-        changed = (values[0::2] != shown[0::2]) | (values[1::2] != shown[1::2])
-        for row, x in np.argwhere(changed).tolist():
-            # .tolist() gives plain ints; the Pico driver rejects numpy ints
-            y = row * 2
-            # combine=False wipes the whole digit, then the bottom half is
-            # OR'd in, so no segments from the previous frame are left behind
-            self.screen.draw_pixel(x, y, int(values[y, x]), combine=False)
-            self.screen.draw_pixel(x, y + 1, int(values[y + 1, x]), combine=True)
-        shown[:] = values
-        self.screen.push()
+        """Draw a frame, sending only the digits that changed (see render.draw)"""
+        draw(self.screen, values, shown)
 
     def show_text(self, text):
-        """
-        Clear the sign and show a short centered message.
-
-        Args:
-            text (str): Message to show
-        """
-        self.screen.clear()
-        x = max((self.screen.width - len(text)) // 2, 0)
-        y = (self.screen.height // 2) & ~1  # draw_text is simplest on even rows
-        self.screen.draw_text(x, y - 2, text, push=True)
+        """Clear the sign and show a short centered message"""
+        show_text(self.screen, text)
 
     def stop(self):
         """Stop reading the source and blank the sign"""
