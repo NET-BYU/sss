@@ -23,7 +23,7 @@ Conflicts=sss-kiosk.service sss-live.service
 Type=simple
 WorkingDirectory=$REPO
 Environment=PYTHONUNBUFFERED=1
-ExecStart=$PYTHON -m gui.server -n
+ExecStart=$PYTHON -m gui.server -n --host 0.0.0.0
 Restart=always
 RestartSec=3
 User=$USER

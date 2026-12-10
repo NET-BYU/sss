@@ -19,9 +19,9 @@ From the repo root, as the desktop user:
 
 `install.sh` sets up:
 
-- `sss-gui.service`: runs the sign and the panel, starts Shuffle on boot, and
-  restarts itself if something crashes. It disables `sss-kiosk`, and the two can't
-  run at once.
+- `sss-gui.service`: runs the sign and the panel (also reachable from the lab
+  network on port 8000), starts Shuffle on boot, and restarts itself if
+  something crashes. It disables `sss-kiosk`, and the two can't run at once.
 - An autostart entry and an **SSS Control** desktop icon that open the panel full
   screen (`gui/launch.sh`).
 - A sudo rule so the panel can reboot or shut down the Pi.
@@ -61,8 +61,13 @@ python -m gui.test_server          # self-checks
 Then open http://127.0.0.1:8000 (add `#live` or `#settings` to the URL to open
 that tab). The page is plain HTML, CSS and JS in `static/`, with no build step.
 The API is in `server.py`: `GET /api/state`, `GET /api/frame` (24x48 segment
-bytes), and `POST /api/play|stop|shuffle|key|settings|system|unlock`. It only
-listens on localhost.
+bytes), and `POST /api/play|stop|shuffle|key|settings|system|unlock`.
+
+On the Pi the service listens on the lab network (`--host 0.0.0.0` in
+`install.sh`), so any computer on it can open http://sss2.byu.edu:8000. The
+network is private; anyone who can reach it can change the sign, and the PIN
+only guards Settings and power. Drop `--host 0.0.0.0` from the service to make
+it touchscreen-only again.
 
 Design notes: `PRODUCT.md` (who it's for) and `DESIGN.md` (the visual system).
 Fonts: Barlow (OFL) and DSEG7 (OFL), in `static/fonts`.
