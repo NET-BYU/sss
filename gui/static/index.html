@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSS Control</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 0 0 16z" class="fill"/></symbol>
+  <symbol id="i-freeze" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M9 7 4 12l5 5V7zM15 7l5 5-5 5V7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M10 6 4 12l6 6M4 12h16"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-reboot" viewBox="0 0 24 24"><path d="M12 3v7M17 5.5A7.5 7.5 0 1 1 7 5.5M17 2v3.5h3.5"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7 6a7 7 0 1 0 10 0"/></symbol>
+</svg>
+
+<section class="board" aria-label="Now playing">
+  <figure class="u1">
+    <span class="silk silk-top">U1 · SIGN 48×48</span>
+    <canvas id="sign" width="430" height="258" aria-label="Live mirror of the sign"></canvas>
+    <span class="silk silk-bottom" id="preview-rate">MIRROR</span>
+  </figure>
+  <div class="now">
+    <div class="readout"><span class="seg" id="code">--</span><span class="seg dim" id="clock">0:00</span></div>
+    <h1 id="title">Starting…</h1>
+    <p class="status" id="status"><i class="led"></i><span id="status-text">Connecting to the sign</span></p>
+    <div class="actions">
+      <button class="btn primary" id="btn-shuffle"><svg><use href="#i-shuffle"/></svg>Shuffle</button>
+      <button class="btn" id="btn-stop"><svg class="solid"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+    <div class="lane" id="lane" aria-label="Coming up in shuffle"></div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="live">Live<small id="n-live"></small></button>
+  <button class="tab" role="tab" data-tab="games">Games<small id="n-games"></small></button>
+  <button class="tab" role="tab" data-tab="animations">Animations<small id="n-animations"></small></button>
+  <button class="tab" role="tab" data-tab="tools">Tools<small id="n-tools"></small></button>
+  <button class="tab tab-settings" role="tab" data-tab="settings"><svg><use href="#i-lock" id="settings-icon"/></svg>Settings</button>
+</nav>
+
+<main class="panel" id="panel">
+  <div class="parts" id="parts" role="tabpanel"></div>
+
+  <div class="live" id="live" role="tabpanel" hidden>
+    <div class="row">
+      <div class="sources" id="sources"></div>
+      <form class="link" id="link-form">
+        <input id="link" type="url" inputmode="url" placeholder="Type a YouTube or stream link" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="submit"><svg class="solid"><use href="#i-play"/></svg>Play</button>
+      </form>
+    </div>
+    <div class="row controls" id="controls">
+      <div class="seg-control" id="modes" role="radiogroup" aria-label="Picture mode"></div>
+      <div class="stepper"><button class="btn icon" data-key="LEFT_P" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><span class="seg" id="zoom">1</span><span class="unit">Zoom</span><button class="btn icon" data-key="RIGHT_P" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button></div>
+      <button class="btn tool toggle" id="t-people" data-key="SEC_P"><svg><use href="#i-person"/></svg>People</button>
+      <button class="btn tool" data-key="SEL_P"><svg><use href="#i-swap"/></svg>Swap lit</button>
+      <button class="btn tool toggle" id="t-freeze" data-key="PRI_P"><svg><use href="#i-freeze"/></svg>Freeze</button>
+      <button class="btn tool" id="b-rotate"><svg><use href="#i-rotate"/></svg><span id="rotate">0°</span></button>
+      <button class="btn tool toggle" id="t-mirror"><svg><use href="#i-mirror"/></svg>Mirror</button>
+    </div>
+  </div>
+
+  <div class="pinpad" id="pinpad" role="tabpanel" hidden>
+    <div class="pin-read"><p id="pin-label">Enter the PIN to open Settings</p><div class="dots" id="dots"></div></div>
+    <div class="keys" id="keys"></div>
+  </div>
+
+  <div class="settings" id="settings" role="tabpanel" hidden>
+    <section class="group">
+      <h2>Brightness</h2>
+      <div class="slider-row"><input type="range" id="brightness" min="0" max="15" step="1" aria-label="Sign brightness"><span class="seg" id="brightness-val">5</span></div>
+      <h2>Games go back to Shuffle after</h2>
+      <div class="stepper"><button class="btn icon" id="idle-down" aria-label="Less time"><svg><use href="#i-minus"/></svg></button><span class="seg" id="idle">5</span><span class="unit">min</span><button class="btn icon" id="idle-up" aria-label="More time"><svg><use href="#i-plus"/></svg></button></div>
+    </section>
+    <section class="group">
+      <h2>PIN</h2>
+      <div class="row"><button class="btn toggle" id="t-pin">Require PIN</button><button class="btn" id="b-newpin">Change PIN</button></div>
+      <h2>System</h2>
+      <div class="row system">
+        <button class="btn" id="b-exit"><svg><use href="#i-exit"/></svg>Exit to desktop</button>
+        <button class="btn" data-system="refresh"><svg><use href="#i-rotate"/></svg>Reset panels</button>
+        <button class="btn danger" data-system="reboot" data-confirm><svg><use href="#i-reboot"/></svg>Reboot Pi</button>
+        <button class="btn danger" data-system="shutdown" data-confirm><svg><use href="#i-power"/></svg>Shut down</button>
+      </div>
+    </section>
+    <section class="group">
+      <h2>In Shuffle <span id="shuffle-count"></span></h2>
+      <div class="chips" id="shuffle-list"></div>
+    </section>
+  </div>
+  <p class="note" id="note" role="status" aria-live="polite"></p>
+</main>
+
+<svg class="trace" id="trace" aria-hidden="true"><path id="trace-path"/></svg>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T19:27:11+00:00",
+  "title": "Design System: SSS Control",
+  "extensions": {
+    "colorMeta": {
+      "solder-mask": {
+        "role": "neutral",
+        "displayName": "Solder Mask",
+        "canonical": "oklch(15.6% 0.004 164.5)",
+        "tonalRamp": [
+          "oklch(15% 0.001 164.5)",
+          "oklch(26% 0.001 164.5)",
+          "oklch(38% 0.002 164.5)",
+          "oklch(49% 0.003 164.5)",
+          "oklch(61% 0.004 164.5)",
+          "oklch(72% 0.003 164.5)",
+          "oklch(84% 0.002 164.5)",
+          "oklch(95% 0.001 164.5)"
+        ]
+      },
+      "mask-raised": {
+        "role": "neutral",
+        "displayName": "Mask Raised",
+        "canonical": "oklch(19.6% 0.006 156.6)",
+        "tonalRamp": [
+          "oklch(15% 0.001 156.6)",
+          "oklch(26% 0.002 156.6)",
+          "oklch(38% 0.003 156.6)",
+          "oklch(49% 0.005 156.6)",
+          "oklch(61% 0.006 156.6)",
+          "oklch(72% 0.005 156.6)",
+          "oklch(84% 0.003 156.6)",
+          "oklch(95% 0.002 156.6)"
+        ]
+      },
+      "via-dot": {
+        "role": "neutral",
+        "displayName": "Via Dot",
+        "canonical": "oklch(21.7% 0.008 153.2)",
+        "tonalRamp": [
+          "oklch(15% 0.001 153.2)",
+          "oklch(26% 0.003 153.2)",
+          "oklch(38% 0.004 153.2)",
+          "oklch(49% 0.006 153.2)",
+          "oklch(61% 0.008 153.2)",
+          "oklch(72% 0.006 153.2)",
+          "oklch(84% 0.004 153.2)",
+          "oklch(95% 0.002 153.2)"
+        ]
+      },
+      "well-black": {
+        "role": "neutral",
+        "displayName": "Well Black",
+        "canonical": "oklch(12.0% 0.004 145.3)",
+        "tonalRamp": [
+          "oklch(15% 0.001 145.3)",
+          "oklch(26% 0.001 145.3)",
+          "oklch(38% 0.002 145.3)",
+          "oklch(49% 0.003 145.3)",
+          "oklch(61% 0.004 145.3)",
+          "oklch(72% 0.003 145.3)",
+          "oklch(84% 0.002 145.3)",
+          "oklch(95% 0.001 145.3)"
+        ]
+      },
+      "silkscreen-ink": {
+        "role": "neutral",
+        "displayName": "Silkscreen Ink",
+        "canonical": "oklch(92.5% 0.014 93.0)",
+        "tonalRamp": [
+          "oklch(15% 0.002 93.0)",
+          "oklch(26% 0.005 93.0)",
+          "oklch(38% 0.008 93.0)",
+          "oklch(49% 0.011 93.0)",
+          "oklch(61% 0.014 93.0)",
+          "oklch(72% 0.011 93.0)",
+          "oklch(84% 0.007 93.0)",
+          "oklch(95% 0.004 93.0)"
+        ]
+      },
+      "silkscreen-dim": {
+        "role": "neutral",
+        "displayName": "Silkscreen Dim",
+        "canonical": "oklch(72.8% 0.012 95.2)",
+        "tonalRamp": [
+          "oklch(15% 0.002 95.2)",
+          "oklch(26% 0.004 95.2)",
+          "oklch(38% 0.007 95.2)",
+          "oklch(49% 0.009 95.2)",
+          "oklch(61% 0.012 95.2)",
+          "oklch(72% 0.009 95.2)",
+          "oklch(84% 0.006 95.2)",
+          "oklch(95% 0.004 95.2)"
+        ]
+      },
+      "silkscreen-faint": {
+        "role": "neutral",
+        "displayName": "Silkscreen Faint",
+        "canonical": "oklch(41.9% 0.01 139.4)",
+        "tonalRamp": [
+          "oklch(15% 0.002 139.4)",
+          "oklch(26% 0.003 139.4)",
+          "oklch(38% 0.006 139.4)",
+          "oklch(49% 0.008 139.4)",
+          "oklch(61% 0.010 139.4)",
+          "oklch(72% 0.008 139.4)",
+          "oklch(84% 0.005 139.4)",
+          "oklch(95% 0.003 139.4)"
+        ]
+      },
+      "pad-gold": {
+        "role": "primary",
+        "displayName": "Pad Gold",
+        "canonical": "oklch(73.1% 0.115 85.2)",
+        "tonalRamp": [
+          "oklch(15% 0.017 85.2)",
+          "oklch(26% 0.038 85.2)",
+          "oklch(38% 0.064 85.2)",
+          "oklch(49% 0.090 85.2)",
+          "oklch(61% 0.113 85.2)",
+          "oklch(72% 0.087 85.2)",
+          "oklch(84% 0.061 85.2)",
+          "oklch(95% 0.035 85.2)"
+        ]
+      },
+      "pad-gold-pressed": {
+        "role": "primary",
+        "displayName": "Pad Gold Pressed",
+        "canonical": "oklch(64.6% 0.1 84.0)",
+        "tonalRamp": [
+          "oklch(15% 0.015 84.0)",
+          "oklch(26% 0.033 84.0)",
+          "oklch(38% 0.056 84.0)",
+          "oklch(49% 0.079 84.0)",
+          "oklch(61% 0.099 84.0)",
+          "oklch(72% 0.076 84.0)",
+          "oklch(84% 0.053 84.0)",
+          "oklch(95% 0.030 84.0)"
+        ]
+      },
+      "gold-ink": {
+        "role": "neutral",
+        "displayName": "Gold Ink",
+        "canonical": "oklch(18.9% 0.018 86.7)",
+        "tonalRamp": [
+          "oklch(15% 0.003 86.7)",
+          "oklch(26% 0.006 86.7)",
+          "oklch(38% 0.010 86.7)",
+          "oklch(49% 0.014 86.7)",
+          "oklch(61% 0.018 86.7)",
+          "oklch(72% 0.014 86.7)",
+          "oklch(84% 0.010 86.7)",
+          "oklch(95% 0.005 86.7)"
+        ]
+      },
+      "led-amber": {
+        "role": "secondary",
+        "displayName": "LED Amber",
+        "canonical": "oklch(81.8% 0.153 73.0)",
+        "tonalRamp": [
+          "oklch(15% 0.023 73.0)",
+          "oklch(26% 0.050 73.0)",
+          "oklch(38% 0.085 73.0)",
+          "oklch(49% 0.120 73.0)",
+          "oklch(61% 0.151 73.0)",
+          "oklch(72% 0.116 73.0)",
+          "oklch(84% 0.081 73.0)",
+          "oklch(95% 0.046 73.0)"
+        ]
+      },
+      "led-off": {
+        "role": "secondary",
+        "displayName": "LED Off",
+        "canonical": "oklch(24.5% 0.04 40.0)",
+        "tonalRamp": [
+          "oklch(15% 0.006 40.0)",
+          "oklch(26% 0.013 40.0)",
+          "oklch(38% 0.022 40.0)",
+          "oklch(49% 0.031 40.0)",
+          "oklch(61% 0.039 40.0)",
+          "oklch(72% 0.030 40.0)",
+          "oklch(84% 0.021 40.0)",
+          "oklch(95% 0.012 40.0)"
+        ]
+      },
+      "segment-red": {
+        "role": "tertiary",
+        "displayName": "Segment Red",
+        "canonical": "oklch(65.3% 0.234 31.3)",
+        "tonalRamp": [
+          "oklch(15% 0.035 31.3)",
+          "oklch(26% 0.077 31.3)",
+          "oklch(38% 0.130 31.3)",
+          "oklch(49% 0.184 31.3)",
+          "oklch(61% 0.231 31.3)",
+          "oklch(72% 0.177 31.3)",
+          "oklch(84% 0.124 31.3)",
+          "oklch(95% 0.070 31.3)"
+        ]
+      },
+      "segment-red-dim": {
+        "role": "tertiary",
+        "displayName": "Segment Red Dim",
+        "canonical": "oklch(52.0% 0.18 31.0)",
+        "tonalRamp": [
+          "oklch(15% 0.027 31.0)",
+          "oklch(26% 0.059 31.0)",
+          "oklch(38% 0.100 31.0)",
+          "oklch(49% 0.141 31.0)",
+          "oklch(61% 0.177 31.0)",
+          "oklch(72% 0.136 31.0)",
+          "oklch(84% 0.095 31.0)",
+          "oklch(95% 0.054 31.0)"
+        ]
+      },
+      "danger-coral": {
+        "role": "tertiary",
+        "displayName": "Danger Coral",
+        "canonical": "oklch(70.6% 0.188 32.9)",
+        "tonalRamp": [
+          "oklch(15% 0.028 32.9)",
+          "oklch(26% 0.062 32.9)",
+          "oklch(38% 0.105 32.9)",
+          "oklch(49% 0.148 32.9)",
+          "oklch(61% 0.185 32.9)",
+          "oklch(72% 0.142 32.9)",
+          "oklch(84% 0.099 32.9)",
+          "oklch(95% 0.056 32.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "readout": {
+        "displayName": "Segment Readout",
+        "purpose": "Codes, countdowns and numeric sign values; 30px top band, 26px steppers and slider, 22px PIN keys."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The now-playing demo name, one line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Part names (16px) and chip names (15px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Status lines and prompts."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Uppercase tracked button labels; 18px primary, 14px compact, 11px tool."
+      },
+      "label": {
+        "displayName": "Silkscreen Label",
+        "purpose": "Reference designators, U1 labels, tab names (16px), group headings (13px)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "led-glow",
+        "value": "0 0 8px #ffb23e",
+        "purpose": "Lit LED or PIN dot (6px on chip LEDs)."
+      },
+      {
+        "name": "lit-outline",
+        "value": "0 0 0 1px #ffb23e, 0 2px 14px rgb(255 178 62 / .25)",
+        "purpose": "A part on the sign; 12px / .2 variant on a pressed toggle."
+      },
+      {
+        "name": "segment-glow",
+        "value": "text-shadow: 0 0 10px rgb(255 59 31 / .5)",
+        "purpose": "Every DSEG7 readout."
+      },
+      {
+        "name": "trace-glow",
+        "value": "filter: drop-shadow(0 0 4px rgb(201 162 74 / .6))",
+        "purpose": "The gold trace only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "House ease for presses, state changes and the trace."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s; translateY(1px) scale(.98) buttons, scale(.97) parts",
+        "purpose": "Touch feedback in place of hover."
+      },
+      {
+        "name": "state",
+        "value": "border-color, box-shadow .25s",
+        "purpose": "A part lighting up as it goes on the sign."
+      },
+      {
+        "name": "trace-route",
+        "value": "stroke-dashoffset .55s, then fade .6s ease-in after .9s",
+        "purpose": "Gold trace from U1 to the part; hidden under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel",
+        "value": "1024x600 fixed (only viewport)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold pad fill; one per view (Shuffle, Play).",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3\"/></svg>Shuffle</button>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:8px;border:1.5px solid var(--silk);background:var(--mask-raised);color:var(--silk);font:700 17px/1 'Barlow Semi Condensed','Silk',sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),background-color .2s var(--ease)}.ds-btn:active{transform:translateY(1px) scale(.98);background:#1c201d}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.ds-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-btn-primary{min-height:64px;padding:0 24px;font-size:18px;background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}.ds-btn-primary:active{background:#b08b3a}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Silkscreen-outlined secondary action.",
+      "html": "<button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" style=\"fill:currentColor;stroke:none\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.5\"/></svg>Stop</button>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:8px;border:1.5px solid var(--silk);background:var(--mask-raised);color:var(--silk);font:700 17px/1 'Barlow Semi Condensed','Silk',sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),background-color .2s var(--ease)}.ds-btn:active{transform:translateY(1px) scale(.98);background:#1c201d}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.ds-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Toggle Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Lit amber outline when pressed.",
+      "html": "<button class=\"ds-btn ds-btn-toggle\" aria-pressed=\"true\">Require PIN</button>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:8px;border:1.5px solid var(--silk);background:var(--mask-raised);color:var(--silk);font:700 17px/1 'Barlow Semi Condensed','Silk',sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),background-color .2s var(--ease)}.ds-btn:active{transform:translateY(1px) scale(.98);background:#1c201d}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.ds-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-btn-toggle[aria-pressed=true]{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 2px 12px rgb(255 178 62 / .2)}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Coral, two-tap arm and confirm.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Reboot Pi</button> <button class=\"ds-btn ds-btn-danger armed\">Tap again</button>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;border-radius:8px;border:1.5px solid var(--silk);background:var(--mask-raised);color:var(--silk);font:700 17px/1 'Barlow Semi Condensed','Silk',sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:transform .12s var(--ease),background-color .2s var(--ease)}.ds-btn:active{transform:translateY(1px) scale(.98);background:#1c201d}.ds-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.ds-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ds-btn-danger{min-height:48px;padding:0 12px;font-size:14px;border-color:var(--danger);color:var(--danger)}.ds-btn-danger.armed{background:var(--danger);color:var(--gold-ink)}"
+    },
+    {
+      "name": "Part",
+      "kind": "card",
+      "refersTo": "part",
+      "description": "A demo as a labeled board component; amber when on the sign.",
+      "html": "<div class=\"ds-parts\"><button class=\"ds-part\"><span class=\"ds-rd\">A2</span><span class=\"ds-nm\">Breakout · AI</span><i class=\"ds-led\"></i></button><button class=\"ds-part on\"><span class=\"ds-rd\">A3</span><span class=\"ds-nm\">Cell</span><span class=\"ds-stamp\">ON SIGN</span><i class=\"ds-led\"></i></button><button class=\"ds-part\"><span class=\"ds-rd\">A4</span><span class=\"ds-nm\">Circle</span><span class=\"ds-stamp\">NOT IN SHUFFLE</span><i class=\"ds-led\"></i></button></div>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-parts{display:grid;grid-template-columns:repeat(3,160px);gap:10px;background:var(--mask);padding:12px}.ds-part{position:relative;height:64px;padding:8px 10px 0;text-align:left;border:1.5px solid var(--silk-faint);border-radius:6px;background:var(--mask-raised);color:var(--silk);transition:transform .12s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease)}.ds-part:active{transform:scale(.97)}.ds-part:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.ds-part::before,.ds-part::after{content:'';position:absolute;bottom:7px;width:9px;height:5px;border-radius:1px;background:var(--gold);opacity:.75}.ds-part::before{left:10px}.ds-part::after{right:10px}.ds-rd{font:700 12px 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;color:var(--silk-dim)}.ds-nm{display:block;margin-top:3px;font:600 16px/1.15 Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-led{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#3a1d12}.ds-stamp{position:absolute;right:26px;top:8px;padding:1px 4px;border:1px solid currentColor;border-radius:2px;font:700 10px 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;color:var(--silk-dim);background:var(--mask-raised)}.ds-part.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 2px 14px rgb(255 178 62 / .25)}.ds-part.on .ds-rd,.ds-part.on .ds-stamp{color:var(--amber)}.ds-part.on .ds-led{background:var(--amber);box-shadow:0 0 8px var(--amber)}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Card-edge tabs on a silkscreen baseline.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab\">Live<small>4</small></button><button class=\"ds-tab\" aria-selected=\"true\">Animations<small>17</small></button><button class=\"ds-tab\">Tools<small>4</small></button></nav>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-tabs{display:flex;gap:6px;padding-top:12px;border-bottom:1.5px solid var(--silk);background:var(--mask)}.ds-tab{display:flex;align-items:center;gap:8px;height:50px;padding:0 20px;border:1.5px solid var(--silk-faint);border-bottom:none;border-radius:6px 6px 0 0;background:transparent;color:var(--silk-dim);font:700 16px 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}.ds-tab small{font:600 14px 'Barlow Semi Condensed',sans-serif;letter-spacing:.04em}.ds-tab[aria-selected=true]{border-color:var(--silk);color:var(--silk);background:var(--mask-raised);margin-bottom:-1.5px;height:51.5px}.ds-tab:focus-visible{outline:2px solid var(--amber);outline-offset:2px}"
+    },
+    {
+      "name": "Shuffle Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Checklist entry; LED lights amber when included.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\"><i class=\"ds-led\"></i>Cell</button> <button class=\"ds-chip\" aria-pressed=\"false\"><i class=\"ds-led\"></i>Circle</button>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:6px;border:1.5px solid var(--silk-faint);background:var(--mask-raised);color:var(--silk-dim);font:600 15px Barlow,sans-serif}.ds-chip .ds-led{width:10px;height:10px;border-radius:50%;background:#3a1d12}.ds-chip[aria-pressed=true]{border-color:var(--silk);color:var(--silk)}.ds-chip[aria-pressed=true] .ds-led{background:var(--amber);box-shadow:0 0 6px var(--amber)}.ds-chip:focus-visible{outline:2px solid var(--amber);outline-offset:2px}"
+    },
+    {
+      "name": "Link Input",
+      "kind": "input",
+      "refersTo": "input-link",
+      "description": "Recessed well field with amber caret and focus outline.",
+      "html": "<input class=\"ds-input\" placeholder=\"Type a YouTube or stream link\">",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-input{width:360px;height:56px;padding:0 16px;border-radius:8px;border:1.5px solid var(--silk-faint);background:#050605;color:var(--silk);font:500 17px Barlow,sans-serif;caret-color:var(--amber)}.ds-input::placeholder{color:var(--silk-dim)}.ds-input:focus{outline:none;border-color:var(--amber)}"
+    },
+    {
+      "name": "Segment Readout",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "DSEG7 code and countdown in segment red with glow.",
+      "html": "<div class=\"ds-readout\"><span class=\"ds-seg\">A3</span><span class=\"ds-seg dim\">0:16</span></div>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-readout{display:flex;gap:36px;align-items:baseline;background:var(--mask);padding:12px}.ds-seg{font:30px/1 'DSEG7 Classic','Seg',monospace;color:var(--red);text-shadow:0 0 10px rgb(255 59 31 / .5);font-variant-numeric:tabular-nums}.ds-seg.dim{color:#c2301a}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-option-selected",
+      "description": "Picture-mode picker; selected option fills amber.",
+      "html": "<div class=\"ds-segc\" role=\"radiogroup\"><button aria-checked=\"true\">Sketch</button><button>Shapes</button><button>Color</button></div>",
+      "css": ":host{--mask:#0b0d0c;--mask-raised:#131614;--silk:#e9e6dc;--silk-dim:#a9a79f;--silk-faint:#4a4e49;--gold:#c9a24a;--gold-ink:#17130a;--amber:#ffb23e;--red:#ff3b1f;--danger:#ff6a4d;--ease:cubic-bezier(.16,1,.3,1)}.ds-segc{display:inline-flex;border:1.5px solid var(--silk);border-radius:8px;overflow:hidden}.ds-segc button{min-height:53px;padding:0 11px;border:none;border-right:1px solid var(--silk-faint);background:transparent;color:var(--silk-dim);font:700 15px 'Barlow Semi Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}.ds-segc button:last-child{border-right:none}.ds-segc button[aria-checked=true]{background:var(--amber);color:var(--gold-ink)}.ds-segc button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Black Solder Mask",
+    "overview": "The panel is the sign's own circuit board. Everything sits on a matte-black solder mask with a faint via-dot grid; outlines, labels and reference designators are printed in warm white silkscreen ink; gold marks the pads and the one primary action; an amber LED says what is on the sign right now; and segment red is reserved for the seven-segment readouts that speak the sign's own language. The live preview is the board's main chip, U1, and it never shrinks to a thumbnail.\n\nDensity is that of a populated board seen at arm's length on a 1024x600 touchscreen: one dominant region (U1 and its readouts), then a tab strip, then a 6-column field of labeled parts. Every target is at least 48px tall and the primary actions are 64px. The system is dark only, touch only, and has no hover states; feedback is press compression and lit LEDs.\n\nState is stamped onto parts like silkscreen markings (ON SIGN, NEEDS SETUP, NOT IN SHUFFLE) and stays visible, always paired with a text stamp or an LED position so color is never the only carrier. The one signature motion is a gold trace that routes from U1 to the part that just went on the sign, then fades.",
+    "keyCharacteristics": [
+      "Matte-black mask (12px via-dot grid) as the only background; no gradients, no glass, no light mode.",
+      "Silkscreen outlines (1.5px warm-white or faint) define every surface; depth is flat.",
+      "Reference designators (U1, A3, G2) label the preview and every part.",
+      "Three lit colors with strict jobs: gold for pads and the primary action, amber for live state, red for segment digits.",
+      "Seven-segment digits (DSEG7) for every code, count, time and numeric value."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Per Light Rule",
+        "body": "Gold is for pads and the primary action, amber is for what is live, red is for segment digits. A color never borrows another's job.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is Digits Rule",
+        "body": "Segment Red appears only in DSEG7 readouts and the U1 mirror. Errors and danger use Danger Coral, never Segment Red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Silkscreen Caps Rule",
+        "body": "Uppercase tracked text is printing on the board: designators, tab names, button labels, group headings. Names of demos and sentences stay in Barlow sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Digits Are Segments Rule",
+        "body": "Any number that reports sign state (code, time, brightness, zoom, minutes, PIN digit) is set in DSEG7. Counts inside tabs and chips may stay in the label face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Light Casts Rule",
+        "body": "Nothing is lifted off the board. A glow appears only around something that is emitting (an LED, a lit part, a segment, the trace).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep U1 at full size (448px column) on every screen; the sign's live mirror is always visible.",
+      "**Do** label every part and the preview with a reference designator.",
+      "**Do** set codes, times and numeric sign values in DSEG7 Segment Red with the 10px glow.",
+      "**Do** show state with a stamp or LED plus text, never color alone.",
+      "**Do** keep touch targets at 48px or more, with primary actions at 64px.",
+      "**Do** give feedback by press compression (scale .97 to .98, 120ms) and lit LEDs, since there is no hover.",
+      "**Do** put the gold fill on exactly one primary action per view."
+    ],
+    "donts": [
+      "**Don't** use Segment Red for errors, danger, or decoration; danger is Danger Coral.",
+      "**Don't** use amber for anything that is not live, selected, or focused.",
+      "**Don't** lift surfaces with drop shadows; only emitting things glow.",
+      "**Don't** turn parts into rounded icon tiles on a gray field; parts are labeled text components on the black mask.",
+      "**Don't** add a light theme or a lighter background; the system is dark only.",
+      "**Don't** add hover-only affordances."
+    ]
+  }
+}
